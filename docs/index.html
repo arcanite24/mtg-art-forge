@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTG Art Forge: High-DPI Extended & Borderless Community Archive</title>
+  <style>
+    :root { --bg:#0d0f14; --surface:#151923; --surface2:#1c2230; --border:#2a3245; --fg:#f1f5f9; --muted:#94a3b8; --accent:#60a5fa; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+    header { padding:24px 28px; border-bottom:1px solid var(--border); background:var(--surface); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+    header h1 { margin:0; font-size:20px; }
+    header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; }
+    input, select { background:var(--bg); border:1px solid var(--border); color:var(--fg); border-radius:8px; padding:8px 12px; font-size:13px; }
+    main { max-width:1400px; margin:0 auto; padding:24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:18px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+    .card img { width:100%; aspect-ratio:63/88; object-fit:cover; background:#090b0f; display:block; }
+    .meta { padding:12px 14px; display:flex; flex-direction:column; gap:6px; }
+    .title { font-weight:700; font-size:14px; }
+    .sub { color:var(--muted); font-size:12px; }
+    .tags { display:flex; gap:6px; flex-wrap:wrap; }
+    .tag { font-size:10.5px; padding:2px 7px; border-radius:999px; background:var(--surface2); border:1px solid var(--border); color:#cbd5e1; }
+    .links { display:flex; gap:8px; margin-top:6px; }
+    .btn { flex:1; text-align:center; text-decoration:none; font-size:12px; font-weight:600; padding:7px 10px; border-radius:7px; border:1px solid var(--border); color:var(--fg); background:var(--surface2); }
+    .btn.primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .btn:hover { filter:brightness(1.12); }
+    .empty { color:var(--muted); text-align:center; padding:60px 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MTG Art Forge</h1>
+      <p>High-DPI Extended Art &amp; Borderless MTG Community Archive (Raw 2K Art + 810 DPI Renders)</p>
+    </div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Filter card, set, artist…" />
+      <select id="setFilter"><option value="">All Sets</option></select>
+      <select id="styleFilter">
+        <option value="">All Styles</option>
+        <option value="borderless">Borderless</option>
+        <option value="extended">Extended Art</option>
+        <option value="popout">3D Pop-Out</option>
+        <option value="standard">Standard Ultra-HD</option>
+      </select>
+    </div>
+  </header>
+  <main>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none">No forged cards match your filter.</div>
+  </main>
+  <script>
+    const RAW_BASE = "https://raw.githubusercontent.com/arcanite24/mtg-art-forge/main/";
+    let items = [];
+    async function load() {
+      const resp = await fetch("./catalog.json").catch(() => null) || await fetch(RAW_BASE + "catalog.json");
+      const data = await resp.json();
+      items = data.items || [];
+      const sets = [...new Set(items.map(i => i.setCode))].sort();
+      const sel = document.getElementById("setFilter");
+      for (const s of sets) {
+        const opt = document.createElement("option");
+        opt.value = s; opt.textContent = s.toUpperCase();
+        sel.appendChild(opt);
+      }
+      render();
+    }
+    function render() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const setF = document.getElementById("setFilter").value.toLowerCase();
+      const stF = document.getElementById("styleFilter").value.toLowerCase();
+      const filtered = items.filter(i => {
+        if (setF && (i.setCode || "").toLowerCase() !== setF) return false;
+        if (stF && (i.style || "").toLowerCase() !== stF) return false;
+        if (q && ![i.name, i.setCode, i.collectorNumber, i.artist, i.model].join(" ").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      document.getElementById("empty").style.display = filtered.length ? "none" : "block";
+      for (const it of filtered) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const thumb = it.thumbPath ? (RAW_BASE + it.thumbPath) : it.cardUrl;
+        card.innerHTML = `
+          <img src="${thumb}" alt="${it.name}" loading="lazy" />
+          <div class="meta">
+            <div class="title">${it.name}</div>
+            <div class="sub">${(it.setCode || "").toUpperCase()} #${it.collectorNumber} · ${it.artist || "Unknown"}</div>
+            <div class="tags">
+              <span class="tag">${it.style}</span>
+              <span class="tag">${it.modelLabel || it.model}</span>
+            </div>
+            <div class="links">
+              ${it.cardUrl ? `<a class="btn primary" href="${it.cardUrl}" target="_blank" rel="noreferrer">Card PNG</a>` : ""}
+              ${it.artUrl ? `<a class="btn" href="${it.artUrl}" target="_blank" rel="noreferrer">Raw 2K Art</a>` : ""}
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      }
+    }
+    ["q", "setFilter", "styleFilter"].forEach(id => document.getElementById(id).addEventListener("input", render));
+    load();
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-05T04:52:49.561502+00:00",
+  "updatedAt": "2026-12-05T05:07:17.189090+00:00",
   "repo": "arcanite24/mtg-art-forge",
-  "count": 3,
+  "count": 4,
   "items": [
     {
       "id": "emn-013-blessed-alliance-borderless-nb21",
@@ -74,6 +74,30 @@
       "artUrl": "https://github.com/arcanite24/mtg-art-forge/releases/download/set-emn/art-emn-013-blessed-alliance-borderless-seedream55.png",
       "cardUrl": "https://github.com/arcanite24/mtg-art-forge/releases/download/set-emn/card-emn-013-blessed-alliance-borderless-seedream55.png",
       "createdAt": "2026-12-05T04:52:49.561502+00:00"
+    },
+    {
+      "id": "kld-242-aether-hub-borderless-seedream55",
+      "scryfallId": "25ea04d8-5d85-49d3-8d8d-7fe123d0ed6c",
+      "name": "Aether Hub",
+      "setCode": "kld",
+      "collectorNumber": "242",
+      "artist": "Sam Burley",
+      "style": "borderless",
+      "model": "bytedance/seedream-v5.5/edit",
+      "modelLabel": "Seedream 5.5 Edit",
+      "artSize": [
+        1773,
+        2364
+      ],
+      "cardSize": [
+        2010,
+        2814
+      ],
+      "dpi": 810,
+      "thumbPath": "sets/kld/242-aether-hub/thumb-kld-242-aether-hub-borderless-seedream55.webp",
+      "artUrl": "https://github.com/arcanite24/mtg-art-forge/releases/download/set-kld/art-kld-242-aether-hub-borderless-seedream55.png",
+      "cardUrl": "https://github.com/arcanite24/mtg-art-forge/releases/download/set-kld/card-kld-242-aether-hub-borderless-seedream55.png",
+      "createdAt": "2026-12-05T05:07:10.610306+00:00"
     }
   ]
 }
